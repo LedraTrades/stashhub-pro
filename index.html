@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StashHub Pro - Complete</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); min-height: 100vh; color: white; }
+        .container { max-width: 1600px; margin: 0 auto; padding: 20px; }
+        .card { background: #1f2937; border-radius: 16px; padding: 24px; margin-bottom: 24px; border: 1px solid #374151; }
+        .btn { padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(to right, #8b5cf6, #3b82f6); color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-claim { background: linear-gradient(to right, #f59e0b, #d97706); color: white; font-size: 16px; }
+        .btn-small { padding: 6px 12px; font-size: 12px; }
+        .input { width: 100%; padding: 12px; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: white; }
+        .textarea { width: 100%; padding: 12px; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: white; min-height: 80px; resize: vertical; }
+        .order-card { border: 2px solid; border-radius: 12px; padding: 16px; margin-bottom: 12px; color: white; position: relative; }
+        .order-rush { background: linear-gradient(to right, #d946ef, #a21caf); border-color: #e879f9; animation: pulse 1.5s infinite; }
+        .order-issue { background: linear-gradient(to right, #dc2626, #991b1b); border-color: #ef4444; }
+        .order-blacklisted { background: linear-gradient(to right, #1e1b4b, #312e81); border-color: #4c1d95; opacity: 0.8; }
+        .order-unclaimed { background: linear-gradient(to right, #f59e0b, #d97706); border-color: #fbbf24; }
+        .order-claimed { background: linear-gradient(to right, #8b5cf6, #7c3aed); border-color: #a78bfa; }
+        .order-complete { background: linear-gradient(to right, #10b981, #059669); border-color: #34d399; }
+        .order-paid { background: linear-gradient(to right, #3b82f6, #2563eb); border-color: #60a5fa; }
+        .order-refunded { background: linear-gradient(to right, #6b7280, #4b5563); border-color: #9ca3af; opacity: 0.7; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.85; } }
+        .stat-card { padding: 16px; border-radius: 12px; text-align: center; }
+        .grid { display: grid; gap: 16px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .grid-5 { grid-template-columns: repeat(5, 1fr); }
+        .grid-8 { grid-template-columns: repeat(4, 1fr); }
+        .text-white { color: white; }
+        .text-gray { color: #9ca3af; }
+        .text-xl { font-size: 1.25rem; font-weight: bold; }
+        .text-2xl { font-size: 1.5rem; font-weight: bold; }
+        .text-3xl { font-size: 2rem; font-weight: bold; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-4 { margin-bottom: 16px; }
+        .flex { display: flex; gap: 8px; align-items: center; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .logo { width: 64px; height: 64px; background: linear-gradient(135deg, #8b5cf6, #3b82f6); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+        .tab { padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; background: #374151; color: #9ca3af; }
+        .tab-active { background: #8b5cf6; color: white; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-top: 4px; margin-right: 4px; }
+        .badge-rush { background: #d946ef; color: white; animation: pulse 1.5s infinite; }
+        .badge-issue { background: #dc2626; color: white; }
+        .badge-blacklisted { background: #1e1b4b; color: white; }
+        .badge-unclaimed { background: #f59e0b; color: white; }
+        .badge-claimed { background: #8b5cf6; color: white; }
+        .badge-refunded { background: #6b7280; color: white; }
+        .chat-widget { position: fixed; bottom: 20px; right: 20px; width: 350px; background: #1f2937; border-radius: 16px; border: 1px solid #374151; box-shadow: 0 4px 20px rgba(0,0,0,0.5); z-index: 1000; }
+        .chat-header { background: linear-gradient(to right, #8b5cf6, #3b82f6); padding: 16px; border-radius: 16px 16px 0 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .chat-tabs { display: flex; background: #1f2937; border-bottom: 1px solid #374151; }
+        .chat-tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-weight: 600; color: #9ca3af; border-bottom: 2px solid transparent; }
+        .chat-tab-active { color: white; border-bottom-color: #8b5cf6; background: #111827; }
+        .chat-body { height: 350px; overflow-y: auto; padding: 16px; background: #111827; }
+        .chat-message { background: #374151; padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; }
+        .chat-message-sent { background: #8b5cf6; margin-left: 40px; }
+        .chat-message-received { background: #374151; margin-right: 40px; }
+        .chat-input-area { padding: 12px; background: #1f2937; border-radius: 0 0 16px 16px; display: flex; gap: 8px; }
+        .employee-selector { padding: 8px; background: #374151; border-radius: 8px; margin-bottom: 8px; }
+        .employee-btn { padding: 8px 12px; background: #4b5563; border: none; color: white; border-radius: 6px; cursor: pointer; margin: 4px; font-size: 12px; }
+        .employee-btn-active { background: #8b5cf6; }
+        .announcement-widget { background: #1e3a8a; border: 2px solid #3b82f6; padding: 16px; border-radius: 12px; margin-bottom: 16px; }
+        .leaderboard-item { background: #374151; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .medal { font-size: 24px; margin-right: 8px; }
+        .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+        .calendar-day { background: #374151; padding: 12px; border-radius: 8px; text-align: center; min-height: 80px; cursor: pointer; }
+        .calendar-day:hover { background: #4b5563; }
+        .shift-assigned { background: #065f46; border: 2px solid #10b981; }
+        .tutorial-section { background: #1e3a8a; padding: 20px; border-radius: 12px; margin-bottom: 16px; }
+        .efficiency-bar { background: #374151; height: 24px; border-radius: 12px; overflow: hidden; position: relative; }
+        .efficiency-fill { background: linear-gradient(to right, #10b981, #059669); height: 100%; transition: width 0.3s; }
+        .streak-badge { background: linear-gradient(135deg, #f59e0b, #d97706); padding: 8px 16px; border-radius: 20px; font-weight: bold; display: inline-block; }
+        .currency-selector { background: #374151; border: 1px solid #4b5563; border-radius: 12px; padding: 12px 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .currency-btn { padding: 8px 16px; border: 2px solid #4b5563; background: #1f2937; color: #9ca3af; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; font-size: 13px; }
+        .currency-btn:hover { border-color: #6b7280; }
+        .currency-btn-active { border-color: #8b5cf6; background: #8b5cf6; color: white; }
+        .order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 16px; }
+        .order-info { flex: 1; }
+        .order-price-section { text-align: right; min-width: 120px; }
+        .customer-name { font-size: 24px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.5px; }
+        .game-info { font-size: 15px; color: rgba(255,255,255,0.85); margin-bottom: 8px; }
+        .customer-link-display { display: inline-block; padding: 8px 12px; background: rgba(255,255,255,0.1); border-radius: 6px; font-size: 12px; color: #60a5fa; margin-top: 6px; font-family: monospace; word-break: break-all; border: 1px solid rgba(96, 165, 250, 0.3); }
+        .price-display { font-size: 32px; font-weight: 800; margin-bottom: 4px; }
+        .price-converted { font-size: 13px; color: rgba(255,255,255,0.7); display: block; margin-top: 2px; }
+        .notes-section { padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px; margin-top: 8px; font-size: 13px; border-left: 3px solid rgba(255,255,255,0.3); }
+        @media (max-width: 768px) { 
+            .grid-2, .grid-3, .grid-4, .grid-5, .grid-8 { grid-template-columns: 1fr; }
+            .chat-widget { width: calc(100% - 40px); }
+            .container { padding: 12px; }
+            .card { padding: 16px; }
+            .order-header { flex-direction: column; }
+            .order-price-section { text-align: left; width: 100%; }
+            .currency-selector { padding: 10px; }
+            .currency-btn { padding: 6px 12px; font-size: 12px; }
+            .stat-card { padding: 12px; }
+            .text-3xl { font-size: 1.5rem; }
+            .customer-name { font-size: 20px; }
+            .price-display { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    <div id="chat-widget"></div>
+    <script>
+        class StashHub {
+            constructor() {
+                this.state = {
+                    isAdmin: false,
+                    currentUser: null,
+                    activeTab: 'orders',
+                    orders: [],
+                    employees: [],
+                    announcements: [],
+                    chatMessages: [],
+                    privateMessages: {},
+                    blacklist: [],
+                    shifts: {},
+                    chatOpen: false,
+                    chatActiveTab: 'team', // 'team' or 'private'
+                    selectedEmployeeForChat: null, // for admin selecting who to chat with
+                    language: 'en',
+                    currency: 'CAD', // CAD, USD, PHP, MYR
+                    exchangeRates: { CAD: 1, USD: 0.71, PHP: 40.5, MYR: 3.2 } // rates as of Jan 2025 (1 CAD = ...)
+                };
+                this.defaultEmployees = [
+                    { id: 1, name: 'User1', totalOwed: 0, totalPaid: 0, password: 'User1', ordersCompleted: 0, streak: 0, lastActive: null, avgResponseTime: 0, efficiency: 100 },
+                    { id: 2, name: 'User2', totalOwed: 0, totalPaid: 0, password: 'User2', ordersCompleted: 0, streak: 0, lastActive: null, avgResponseTime: 0, efficiency: 100 },
+                    { id: 3, name: 'User3', totalOwed: 0, totalPaid: 0, password: 'User3', ordersCompleted: 0, streak: 0, lastActive: null, avgResponseTime: 0, efficiency: 100 },
+                    { id: 4, name: 'User4', totalOwed: 0, totalPaid: 0, password: 'User4', ordersCompleted: 0, streak: 0, lastActive: null, avgResponseTime: 0, efficiency: 100 },
+                    { id: 5, name: 'User5', totalOwed: 0, totalPaid: 0, password: 'User5', ordersCompleted: 0, streak: 0, lastActive: null, avgResponseTime: 0, efficiency: 100 },
+                    { id: 6, name: 'User6', totalOwed: 0, totalPaid: 0, password: 'User6', ordersCompleted: 0, streak: 0, lastActive: null, avgResponseTime: 0, efficiency: 100 },
+                    { id: 7, name: 'User7', totalOwed: 0, totalPaid: 0, password: 'User7', ordersCompleted: 0, streak: 0, lastActive: null, avgResponseTime: 0, efficiency: 100 },
+                    { id: 8, name: 'User8', totalOwed: 0, totalPaid: 0, password: 'User8', ordersCompleted: 0, streak: 0, lastActive: null, avgResponseTime: 0, efficiency: 100 }
+                ];
+                this.ADMIN_PASSWORD = 'journey';
+                this.translations = {
+                    en: { welcome: 'Welcome', orders: 'Orders', employees: 'Employees', logout: 'Logout', claim: 'CLAIM ORDER', complete: 'Mark Complete' },
+                    es: { welcome: 'Bienvenido', orders: 'Órdenes', employees: 'Empleados', logout: 'Cerrar sesión', claim: 'RECLAMAR ORDEN', complete: 'Marcar Completo' },
+                    fr: { welcome: 'Bienvenue', orders: 'Commandes', employees: 'Employés', logout: 'Déconnexion', claim: 'RÉCLAMER LA COMMANDE', complete: 'Marquer Terminé' },
+                    tl: { welcome: 'Maligayang pagdating', orders: 'Mga Order', employees: 'Mga Empleyado', logout: 'Mag-logout', claim: 'KUNIN ANG ORDER', complete: 'Markahan Tapos' },
+                    ms: { welcome: 'Selamat datang', orders: 'Pesanan', employees: 'Pekerja', logout: 'Log keluar', claim: 'TUNTUT PESANAN', complete: 'Tandakan Selesai' }
+                };
+                this.loadData();
+                this.render();
+                this.renderChat();
+            }
+
+            t(key) {
+                return this.translations[this.state.language][key] || key;
+            }
+
+            loadData() {
+                try {
+                    // Load login state
+                    const loginState = localStorage.getItem('shp-login');
+                    if (loginState) {
+                        const state = JSON.parse(loginState);
+                        if (state.isAdmin) {
+                            this.state.isAdmin = true;
+                        } else if (state.userId) {
+                            // Will set after loading employees
+                            this.pendingUserId = state.userId;
+                        }
+                    }
+
+                    const orders = localStorage.getItem('shp-orders');
+                    const announcements = localStorage.getItem('shp-announcements');
+                    const chatMessages = localStorage.getItem('shp-chat');
+                    const privateMessages = localStorage.getItem('shp-private');
+                    const blacklist = localStorage.getItem('shp-blacklist');
+                    const shifts = localStorage.getItem('shp-shifts');
+                    
+                    if (orders) this.state.orders = JSON.parse(orders);
+                    if (announcements) this.state.announcements = JSON.parse(announcements);
+                    if (chatMessages) this.state.chatMessages = JSON.parse(chatMessages);
+                    if (privateMessages) this.state.privateMessages = JSON.parse(privateMessages);
+                    if (blacklist) this.state.blacklist = JSON.parse(blacklist);
+                    if (shifts) this.state.shifts = JSON.parse(shifts);
+                    
+                    const employees = localStorage.getItem('shp-employees');
+                    if (employees) {
+                        const saved = JSON.parse(employees);
+                        this.state.employees = this.defaultEmployees.map(e => {
+                            const s = saved.find(x => x.id === e.id);
+                            return s ? { ...s, password: e.password, name: e.name } : e;
+                        });
+                    } else {
+                        this.state.employees = [...this.defaultEmployees];
+                    }
+
+                    // Restore employee login
+                    if (this.pendingUserId) {
+                        this.state.currentUser = this.state.employees.find(e => e.id === this.pendingUserId);
+                    }
+                    
+                    // Load user-specific currency preference
+                    const userKey = this.state.isAdmin ? 'admin' : (this.state.currentUser ? this.state.currentUser.id : null);
+                    if (userKey) {
+                        const savedCurrency = localStorage.getItem(`shp-currency-${userKey}`);
+                        if (savedCurrency) {
+                            this.state.currency = savedCurrency;
+                        }
+                    }
+                } catch (e) {
+                    this.state.employees = [...this.defaultEmployees];
+                }
+            }
+
+            saveData() {
+                localStorage.setItem('shp-orders', JSON.stringify(this.state.orders));
+                localStorage.setItem('shp-employees', JSON.stringify(this.state.employees));
+                localStorage.setItem('shp-announcements', JSON.stringify(this.state.announcements));
+                localStorage.setItem('shp-chat', JSON.stringify(this.state.chatMessages));
+                localStorage.setItem('shp-private', JSON.stringify(this.state.privateMessages));
+                localStorage.setItem('shp-blacklist', JSON.stringify(this.state.blacklist));
+                localStorage.setItem('shp-shifts', JSON.stringify(this.state.shifts));
+            }
+
+            setCurrency(currency) {
+                this.state.currency = currency;
+                const userKey = this.state.isAdmin ? 'admin' : (this.state.currentUser ? this.state.currentUser.id : null);
+                if (userKey) {
+                    localStorage.setItem(`shp-currency-${userKey}`, currency);
+                }
+                this.render();
+            }
+
+            login(password) {
+                const trimmedPass = password.trim();
+                if (trimmedPass === this.ADMIN_PASSWORD) {
+                    this.state.isAdmin = true;
+                    this.state.currentUser = null;
+                    localStorage.setItem('shp-login', JSON.stringify({ isAdmin: true }));
+                    this.render();
+                    this.renderChat();
+                } else {
+                    const emp = this.state.employees.find(e => e.password.toLowerCase() === trimmedPass.toLowerCase());
+                    if (emp) {
+                        this.state.currentUser = emp;
+                        this.state.isAdmin = false;
+                        localStorage.setItem('shp-login', JSON.stringify({ userId: emp.id }));
+                        this.updateStreak(emp.id);
+                        this.render();
+                        this.renderChat();
+                    } else {
+                        alert('Invalid password');
+                    }
+                }
+            }
+
+            logout() {
+                this.state.isAdmin = false;
+                this.state.currentUser = null;
+                this.state.activeTab = 'orders';
+                localStorage.removeItem('shp-login');
+                this.render();
+                this.renderChat();
+            }
+
+            updateStreak(empId) {
+                const emp = this.state.employees.find(e => e.id === empId);
+                const today = new Date().toDateString();
+                const lastActive = emp.lastActive ? new Date(emp.lastActive).toDateString() : null;
+                
+                if (lastActive === today) return;
+                
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = yesterday.toDateString();
+                
+                if (lastActive === yesterdayStr) {
+                    emp.streak = (emp.streak || 0) + 1;
+                } else if (lastActive !== today) {
+                    emp.streak = 1;
+                }
+                
+                emp.lastActive = new Date().toISOString();
+                this.state.employees = this.state.employees.map(e => e.id === empId ? emp : e);
+                this.saveData();
+            }
+
+            claimOrder(orderId) {
+                if (!this.state.currentUser) return;
+                const order = this.state.orders.find(o => o.id === orderId);
+                if (order.claimedBy) {
+                    alert('Already claimed!');
+                    return;
+                }
+                
+                const claimTime = Date.now();
+                const responseTime = claimTime - order.createdAt;
+                
+                this.state.orders = this.state.orders.map(o => 
+                    o.id === orderId ? {...o, claimedBy: this.state.currentUser.id, claimedAt: claimTime, responseTime} : o
+                );
+                
+                const emp = this.state.currentUser;
+                const allResponseTimes = this.state.orders.filter(o => o.claimedBy === emp.id && o.responseTime).map(o => o.responseTime);
+                const avgResponseTime = allResponseTimes.length > 0 ? allResponseTimes.reduce((a,b) => a+b, 0) / allResponseTimes.length : 0;
+                
+                this.state.employees = this.state.employees.map(e => 
+                    e.id === emp.id ? {...e, avgResponseTime} : e
+                );
+                
+                this.saveData();
+                this.render();
+            }
+
+            markComplete(orderId) {
+                const order = this.state.orders.find(o => o.id === orderId);
+                const price = order.isRush ? order.price * 1.5 : order.price;
+                
+                this.state.orders = this.state.orders.map(o => 
+                    o.id === orderId ? {...o, complete: 'yes', completedAt: Date.now()} : o
+                );
+                this.state.employees = this.state.employees.map(e => 
+                    e.id === order.claimedBy ? {...e, totalOwed: e.totalOwed + price, ordersCompleted: e.ordersCompleted + 1} : e
+                );
+                
+                this.calculateEfficiency(order.claimedBy);
+                this.saveData();
+                this.render();
+            }
+
+            calculateEfficiency(empId) {
+                const emp = this.state.employees.find(e => e.id === empId);
+                const empOrders = this.state.orders.filter(o => o.claimedBy === empId && o.completedAt);
+                
+                if (empOrders.length === 0) return;
+                
+                const avgCompletionTime = empOrders.reduce((sum, o) => sum + (o.completedAt - o.claimedAt), 0) / empOrders.length;
+                const avgResponseTime = emp.avgResponseTime || 0;
+                
+                // Lower is better, normalize to 0-100 scale
+                const responseScore = Math.max(0, 100 - (avgResponseTime / 60000) * 10); // penalize per minute
+                const speedScore = Math.max(0, 100 - (avgCompletionTime / 300000) * 20); // penalize per 5 mins
+                const efficiency = Math.round((responseScore + speedScore) / 2);
+                
+                this.state.employees = this.state.employees.map(e => 
+                    e.id === empId ? {...e, efficiency} : e
+                );
+            }
+
+            markPaid(orderId) {
+                const order = this.state.orders.find(o => o.id === orderId);
+                const price = order.isRush ? order.price * 1.5 : order.price;
+                
+                this.state.orders = this.state.orders.map(o => 
+                    o.id === orderId ? {...o, paid: true} : o
+                );
+                this.state.employees = this.state.employees.map(e => 
+                    e.id === order.claimedBy ? {...e, totalPaid: e.totalPaid + price, totalOwed: e.totalOwed - price} : e
+                );
+                this.saveData();
+                this.render();
+            }
+
+            markRefund(orderId, reason) {
+                this.state.orders = this.state.orders.map(o => 
+                    o.id === orderId ? {...o, refunded: true, refundReason: reason} : o
+                );
+                this.saveData();
+                this.render();
+            }
+
+            toggleRush(orderId) {
+                this.state.orders = this.state.orders.map(o => 
+                    o.id === orderId ? {...o, isRush: !o.isRush} : o
+                );
+                this.saveData();
+                this.render();
+            }
+
+            simulateOrder() {
+                const games = ['Monopoly Go', 'Dice Dreams', 'Board Kings', 'Coin Master'];
+                const order = {
+                    id: Date.now(),
+                    link: `https://scope.ly/${Math.random().toString(36).substr(2, 9)}`,
+                    buyerName: `Customer${Math.floor(Math.random() * 1000)}`,
+                    game: games[Math.floor(Math.random() * games.length)],
+                    item: `${Math.floor(Math.random() * 5) + 1}-Star Sticker Set`,
+                    price: parseFloat((Math.random() * 20 + 5).toFixed(2)),
+                    customerLink: `https://game.link/${Math.random().toString(36).substr(2, 9)}`,
+                    customerNotes: Math.random() > 0.5 ? 'Please deliver ASAP' : '',
+                    complete: 'pending',
+                    claimedBy: null,
+                    paid: false,
+                    isRush: false,
+                    refunded: false,
+                    createdAt: Date.now()
+                };
+                this.state.orders.unshift(order);
+                this.saveData();
+                alert('✅ New order!');
+                this.render();
+            }
+
+            postAnnouncement(title, message) {
+                const announcement = {
+                    id: Date.now(),
+                    title,
+                    message,
+                    createdAt: new Date().toISOString()
+                };
+                this.state.announcements.unshift(announcement);
+                this.saveData();
+                this.render();
+            }
+
+            deleteAnnouncement(id) {
+                this.state.announcements = this.state.announcements.filter(a => a.id !== id);
+                this.saveData();
+                this.render();
+            }
+
+            sendChatMessage(message) {
+                if (!message.trim()) return;
+                const sender = this.state.isAdmin ? 'Admin' : this.state.currentUser.name;
+                this.state.chatMessages.push({
+                    id: Date.now(),
+                    sender,
+                    message,
+                    timestamp: new Date().toISOString()
+                });
+                this.saveData();
+                this.renderChat();
+            }
+
+            sendPrivateMessage(message) {
+                if (!message.trim()) return;
+                
+                let empId;
+                if (this.state.isAdmin) {
+                    // Admin sending to selected employee
+                    if (!this.state.selectedEmployeeForChat) {
+                        alert('Please select an employee first');
+                        return;
+                    }
+                    empId = this.state.selectedEmployeeForChat;
+                } else {
+                    // Employee sending to admin (use their own ID as key)
+                    empId = this.state.currentUser.id;
+                }
+                
+                if (!this.state.privateMessages[empId]) {
+                    this.state.privateMessages[empId] = [];
+                }
+                
+                const sender = this.state.isAdmin ? 'Admin' : this.state.currentUser.name;
+                this.state.privateMessages[empId].push({
+                    id: Date.now(),
+                    from: sender,
+                    message,
+                    timestamp: new Date().toISOString(),
+                    isFromAdmin: this.state.isAdmin
+                });
+                this.saveData();
+                this.renderChat();
+            }
+
+            addToBlacklist(customerId, reason) {
+                this.state.blacklist.push({
+                    id: Date.now(),
+                    customerId,
+                    reason,
+                    addedAt: new Date().toISOString()
+                });
+                this.saveData();
+                this.render();
+            }
+
+            removeFromBlacklist(id) {
+                this.state.blacklist = this.state.blacklist.filter(b => b.id !== id);
+                this.saveData();
+                this.render();
+            }
+
+            isBlacklisted(customerId) {
+                return this.state.blacklist.some(b => b.customerId.toLowerCase() === customerId.toLowerCase());
+            }
+
+            markIssue(orderId, issue) {
+                this.state.orders = this.state.orders.map(o => 
+                    o.id === orderId ? {...o, hasIssue: true, issueReason: issue} : o
+                );
+                this.saveData();
+                this.render();
+            }
+
+            assignShift(date, empId, shift) {
+                const key = `${date}-${shift}`;
+                if (!this.state.shifts[key]) {
+                    this.state.shifts[key] = [];
+                }
+                if (!this.state.shifts[key].includes(empId)) {
+                    this.state.shifts[key].push(empId);
+                }
+                this.saveData();
+                this.render();
+            }
+
+            getShiftsForDate(date) {
+                const shifts = ['3-11', '11-7', '7-3'];
+                return shifts.map(shift => ({
+                    shift,
+                    employees: this.state.shifts[`${date}-${shift}`] || []
+                }));
+            }
+
+            exportData() {
+                const data = JSON.stringify({
+                    orders: this.state.orders,
+                    employees: this.state.employees,
+                    announcements: this.state.announcements,
+                    shifts: this.state.shifts,
+                    exported: new Date().toISOString()
+                }, null, 2);
+                navigator.clipboard.writeText(data).then(() => {
+                    const date = new Date().toISOString().split('T')[0];
+                    alert(`✅ Backup copied! Save as: backup-${date}.json`);
+                });
+            }
+
+            getOrderClass(order) {
+                if (order.refunded) return 'order-refunded';
+                if (this.isBlacklisted(order.buyerName)) return 'order-blacklisted';
+                if (order.hasIssue) return 'order-issue';
+                if (order.isRush) return 'order-rush';
+                if (order.paid) return 'order-paid';
+                if (order.complete === 'yes') return 'order-complete';
+                if (order.claimedBy) return 'order-claimed';
+                return 'order-unclaimed';
+            }
+
+            getStats() {
+                const orders = this.state.orders.filter(o => !o.refunded);
+                return {
+                    revenue: orders.filter(o => o.paid).reduce((s, o) => s + (o.isRush ? o.price * 1.5 : o.price), 0),
+                    unclaimed: orders.filter(o => !o.claimedBy && !o.paid).length,
+                    rush: orders.filter(o => o.isRush && !o.paid).length,
+                    complete: orders.filter(o => o.complete === 'yes' && !o.paid).length,
+                    refunded: this.state.orders.filter(o => o.refunded).length,
+                    owed: this.state.employees.reduce((s, e) => s + e.totalOwed, 0)
+                };
+            }
+
+            getGameBreakdown() {
+                const games = ['Monopoly Go', 'Dice Dreams', 'Board Kings', 'Coin Master'];
+                return games.map(game => {
+                    const gameOrders = this.state.orders.filter(o => o.game === game && o.paid);
+                    return {
+                        game,
+                        orders: gameOrders.length,
+                        revenue: gameOrders.reduce((s, o) => s + (o.isRush ? o.price * 1.5 : o.price), 0)
+                    };
+                });
+            }
+
+            getLeaderboard() {
+                return [...this.state.employees]
+                    .sort((a, b) => b.ordersCompleted - a.ordersCompleted)
+                    .map((e, idx) => ({
+                        ...e,
+                        rank: idx + 1,
+                        medal: idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : ''
+                    }));
+            }
+
+            formatPrice(price, showConverted = true) {
+                const symbols = { CAD: 'C$', USD: '$', PHP: '₱', MYR: 'RM' };
+                const symbol = symbols[this.state.currency];
+                const converted = price * this.state.exchangeRates[this.state.currency];
+                const formatted = converted.toFixed(2);
+                
+                if (showConverted && this.state.currency !== 'CAD') {
+                    const cadPrice = price.toFixed(2);
+                    return `<span>${symbol}${formatted}</span><span class="price-converted">(C$${cadPrice} CAD)</span>`;
+                }
+                return `${symbol}${formatted}`;
+            }
+
+            getCurrencySymbol() {
+                const symbols = { CAD: 'C$', USD: '$', PHP: '₱', MYR: 'RM' };
+                return symbols[this.state.currency];
+            }
+
+            renderChat() {
+                const widget = document.getElementById('chat-widget');
+                if (!this.state.isAdmin && !this.state.currentUser) {
+                    widget.innerHTML = '';
+                    return;
+                }
+
+                const teamMessages = this.state.chatMessages.slice(-50);
+                
+                // Get private messages
+                let privateMessages = [];
+                if (this.state.isAdmin) {
+                    // Admin view - show selected employee's messages
+                    if (this.state.selectedEmployeeForChat) {
+                        privateMessages = (this.state.privateMessages[this.state.selectedEmployeeForChat] || []).slice(-50);
+                    }
+                } else {
+                    // Employee view - show their messages with admin
+                    privateMessages = (this.state.privateMessages[this.state.currentUser.id] || []).slice(-50);
+                }
+                
+                widget.innerHTML = `
+                    <div class="chat-widget">
+                        <div class="chat-header" onclick="app.state.chatOpen = !app.state.chatOpen; app.renderChat();">
+                            <span>💬 ${this.state.chatActiveTab === 'team' ? 'Team Chat' : 'Private Chat'}</span>
+                            <span>${this.state.chatOpen ? '▼' : '▲'}</span>
+                        </div>
+                        ${this.state.chatOpen ? `
+                            <div class="chat-tabs">
+                                <div class="chat-tab ${this.state.chatActiveTab === 'team' ? 'chat-tab-active' : ''}" onclick="app.state.chatActiveTab = 'team'; app.renderChat();">
+                                    👥 Team
+                                </div>
+                                <div class="chat-tab ${this.state.chatActiveTab === 'private' ? 'chat-tab-active' : ''}" onclick="app.state.chatActiveTab = 'private'; app.renderChat();">
+                                    🔒 Private
+                                </div>
+                            </div>
+                            
+                            ${this.state.chatActiveTab === 'team' ? `
+                                <div class="chat-body">
+                                    ${teamMessages.length === 0 ? '<p class="text-gray" style="font-size: 12px;">No messages yet</p>' : teamMessages.map(m => `
+                                        <div class="chat-message">
+                                            <strong>${m.sender}:</strong> ${m.message}
+                                            <div style="font-size: 10px; color: #9ca3af;">${new Date(m.timestamp).toLocaleTimeString()}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div class="chat-input-area">
+                                    <input type="text" id="teamChatInput" class="input" placeholder="Type message..." style="flex: 1; padding: 8px;" onkeypress="if(event.key==='Enter') { app.sendChatMessage(this.value); this.value=''; }" />
+                                    <button class="btn btn-primary btn-small" onclick="const inp = document.getElementById('teamChatInput'); app.sendChatMessage(inp.value); inp.value='';">Send</button>
+                                </div>
+                            ` : ''}
+                            
+                            ${this.state.chatActiveTab === 'private' ? `
+                                ${this.state.isAdmin ? `
+                                    <div class="employee-selector">
+                                        <div style="font-size: 12px; color: #9ca3af; margin-bottom: 4px;">Select Employee:</div>
+                                        ${this.state.employees.map(emp => `
+                                            <button class="employee-btn ${this.state.selectedEmployeeForChat === emp.id ? 'employee-btn-active' : ''}" onclick="app.state.selectedEmployeeForChat = ${emp.id}; app.renderChat();">
+                                                ${emp.name}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                                
+                                <div class="chat-body">
+                                    ${this.state.isAdmin && !this.state.selectedEmployeeForChat ? '<p class="text-gray" style="font-size: 12px;">Select an employee to start chatting</p>' : ''}
+                                    ${(this.state.isAdmin && this.state.selectedEmployeeForChat) || !this.state.isAdmin ? `
+                                        ${privateMessages.length === 0 ? '<p class="text-gray" style="font-size: 12px;">No messages yet</p>' : privateMessages.map(m => {
+                                            const isSentByMe = this.state.isAdmin ? m.isFromAdmin : !m.isFromAdmin;
+                                            return `
+                                                <div class="chat-message ${isSentByMe ? 'chat-message-sent' : 'chat-message-received'}">
+                                                    <strong>${m.from}:</strong> ${m.message}
+                                                    <div style="font-size: 10px; color: rgba(255,255,255,0.7);">${new Date(m.timestamp).toLocaleTimeString()}</div>
+                                                </div>
+                                            `;
+                                        }).join('')}
+                                    ` : ''}
+                                </div>
+                                
+                                ${(this.state.isAdmin && this.state.selectedEmployeeForChat) || !this.state.isAdmin ? `
+                                    <div class="chat-input-area">
+                                        <input type="text" id="privateChatInput" class="input" placeholder="Type private message..." style="flex: 1; padding: 8px;" onkeypress="if(event.key==='Enter') { app.sendPrivateMessage(this.value); this.value=''; }" />
+                                        <button class="btn btn-primary btn-small" onclick="const inp = document.getElementById('privateChatInput'); app.sendPrivateMessage(inp.value); inp.value='';">Send</button>
+                                    </div>
+                                ` : ''}
+                            ` : ''}
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            render() {
+                const app = document.getElementById('app');
+
+                // Login
+                if (!this.state.isAdmin && !this.state.currentUser) {
+                    app.innerHTML = `
+                        <div class="container" style="max-width: 500px; padding-top: 100px;">
+                            <div class="card">
+                                <div style="text-align: center; margin-bottom: 32px;">
+                                    <div class="logo" style="margin: 0 auto 16px;">⚡</div>
+                                    <h1 class="text-3xl" style="background: linear-gradient(to right, #a78bfa, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">StashHub Pro</h1>
+                                    <p class="text-gray">Multi-Game Order Management</p>
+                                </div>
+                                <select class="input mb-4" onchange="app.state.language=this.value; app.render();">
+                                    <option value="en">English</option>
+                                    <option value="es">Español</option>
+                                    <option value="fr">Français</option>
+                                    <option value="tl">Tagalog (Filipino)</option>
+                                    <option value="ms">Bahasa Melayu</option>
+                                </select>
+                                <input type="password" id="loginPass" class="input mb-4" placeholder="Enter Password" onkeypress="if(event.key==='Enter') app.login(this.value)" />
+                                <button class="btn btn-primary" style="width: 100%;" onclick="app.login(document.getElementById('loginPass').value)">Login</button>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Employee View
+                if (this.state.currentUser) {
+                    const emp = this.state.currentUser;
+                    const myOrders = this.state.orders.filter(o => o.claimedBy === emp.id && !o.refunded);
+                    const unclaimed = this.state.orders.filter(o => !o.claimedBy && !o.paid && !o.refunded);
+                    const rushOrders = unclaimed.filter(o => o.isRush);
+                    const normalOrders = unclaimed.filter(o => !o.isRush);
+                    
+                    app.innerHTML = `
+                        <div class="container">
+                            ${this.state.announcements.length > 0 ? `
+                                <div class="announcement-widget">
+                                    <h3 class="text-xl mb-2">📢 Announcements</h3>
+                                    ${this.state.announcements.slice(0, 3).map(a => `
+                                        <div class="mb-2">
+                                            <strong>${a.title}</strong>
+                                            <p style="font-size: 14px;">${a.message}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+
+                            <div class="card">
+                                <div class="flex-between mb-4">
+                                    <div>
+                                        <h1 class="text-2xl">${this.t('welcome')}, ${emp.name}!</h1>
+                                        <p class="text-gray">Employee Dashboard</p>
+                                        ${emp.streak > 0 ? `<span class="streak-badge">🔥 ${emp.streak} Day Streak!</span>` : ''}
+                                    </div>
+                                    <button class="btn btn-danger" onclick="app.logout()">${this.t('logout')}</button>
+                                </div>
+                                <div class="currency-selector mb-4">
+                                    <span style="font-size: 12px; color: #9ca3af; margin-right: 4px;">Your Currency:</span>
+                                    <button class="currency-btn ${this.state.currency === 'CAD' ? 'currency-btn-active' : ''}" onclick="app.setCurrency('CAD')">CAD C$</button>
+                                    <button class="currency-btn ${this.state.currency === 'USD' ? 'currency-btn-active' : ''}" onclick="app.setCurrency('USD')">USD $</button>
+                                    <button class="currency-btn ${this.state.currency === 'PHP' ? 'currency-btn-active' : ''}" onclick="app.setCurrency('PHP')">PHP ₱</button>
+                                    <button class="currency-btn ${this.state.currency === 'MYR' ? 'currency-btn-active' : ''}" onclick="app.setCurrency('MYR')">MYR RM</button>
+                                </div>
+                                <div class="grid grid-4">
+                                    <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                                        <div class="text-3xl">${unclaimed.length}</div>
+                                        <div style="color: rgba(255,255,255,0.8); font-size: 14px;">Available</div>
+                                    </div>
+                                    <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                                        <div class="text-3xl">${myOrders.filter(o => !o.paid).length}</div>
+                                        <div style="color: rgba(255,255,255,0.8); font-size: 14px;">My Orders</div>
+                                    </div>
+                                    <div class="stat-card" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                                        <div class="text-3xl">${this.formatPrice(emp.totalOwed, false)}</div>
+                                        <div style="color: rgba(255,255,255,0.8); font-size: 14px;">Owed</div>
+                                    </div>
+                                    <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+                                        <div class="text-xl">${emp.ordersCompleted}</div>
+                                        <div style="color: rgba(255,255,255,0.8); font-size: 14px;">Completed</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${rushOrders.length > 0 ? `
+                                <div class="card">
+                                    <h2 class="text-xl mb-4">⚡ RUSH ORDERS (1.5x Pay!)</h2>
+                                    ${rushOrders.map(o => {
+                                        const finalPrice = o.price * 1.5;
+                                        return `
+                                            <div class="order-card order-rush">
+                                                <div class="order-header">
+                                                    <div class="order-info">
+                                                        <span class="badge badge-rush">⚡ RUSH 1.5x</span>
+                                                        <div class="customer-name">${o.buyerName}</div>
+                                                        <div class="game-info">${o.game} • ${o.item}</div>
+                                                        <div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 4px;">🔗 Customer Link:</div>
+                                                        <div class="customer-link-display">${o.customerLink}</div>
+                                                        ${o.customerNotes ? `<div class="notes-section">📝 ${o.customerNotes}</div>` : ''}
+                                                    </div>
+                                                    <div class="order-price-section">
+                                                        <div class="price-display">${this.formatPrice(finalPrice, false)}</div>
+                                                    </div>
+                                                </div>
+                                                <button class="btn btn-claim" style="width: 100%; margin-top: 12px;" onclick="app.claimOrder(${o.id})">${this.t('claim')}</button>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : ''}
+
+                            <div class="card">
+                                <h2 class="text-xl mb-4">📦 Available Orders</h2>
+                                ${normalOrders.length === 0 ? '<p class="text-gray" style="text-align: center; padding: 40px;">No orders available</p>' : normalOrders.map(o => `
+                                    <div class="order-card order-unclaimed">
+                                        <div class="order-header">
+                                            <div class="order-info">
+                                                <div class="customer-name">${o.buyerName}</div>
+                                                <div class="game-info">${o.game} • ${o.item}</div>
+                                                <div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 4px;">🔗 Customer Link:</div>
+                                                <div class="customer-link-display">${o.customerLink}</div>
+                                                ${o.customerNotes ? `<div class="notes-section">📝 ${o.customerNotes}</div>` : ''}
+                                            </div>
+                                            <div class="order-price-section">
+                                                <div class="price-display">${this.formatPrice(o.price, false)}</div>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-claim" style="width: 100%; margin-top: 12px;" onclick="app.claimOrder(${o.id})">${this.t('claim')}</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <div class="card">
+                                <h2 class="text-xl mb-4">✅ My Orders</h2>
+                                ${myOrders.length === 0 ? '<p class="text-gray" style="text-align: center; padding: 40px;">No orders claimed</p>' : myOrders.map(o => {
+                                    const finalPrice = o.isRush ? o.price * 1.5 : o.price;
+                                    return `
+                                        <div class="order-card ${this.getOrderClass(o)}">
+                                            <div class="order-header">
+                                                <div class="order-info">
+                                                    ${o.isRush ? '<span class="badge badge-rush">⚡ RUSH 1.5x</span>' : ''}
+                                                    <div class="customer-name">${o.buyerName}</div>
+                                                    <div class="game-info">${o.game} • ${o.item}</div>
+                                                    <div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 4px;">🔗 Customer Link:</div>
+                                                    <div class="customer-link-display">${o.customerLink}</div>
+                                                    ${o.customerNotes ? `<div class="notes-section">📝 ${o.customerNotes}</div>` : ''}
+                                                </div>
+                                                <div class="order-price-section">
+                                                    <div class="price-display">${this.formatPrice(finalPrice, false)}</div>
+                                                </div>
+                                            </div>
+                                            ${!o.paid && o.complete !== 'yes' ? `<button class="btn btn-success" style="width: 100%; margin-top: 12px;" onclick="app.markComplete(${o.id})">${this.t('complete')}</button>` : ''}
+                                            ${o.complete === 'yes' && !o.paid ? '<div style="text-align: center; padding: 12px; background: rgba(16, 185, 129, 0.1); border-radius: 8px; margin-top: 12px; font-weight: 600;">✓ Waiting for Payment</div>' : ''}
+                                            ${o.paid ? '<div style="text-align: center; padding: 12px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; margin-top: 12px; font-weight: 600;">✓ Paid</div>' : ''}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Admin View
+                const stats = this.getStats();
+                const gameBreakdown = this.getGameBreakdown();
+                const leaderboard = this.getLeaderboard();
+                
+                app.innerHTML = `
+                    <div class="container">
+                        <div class="card">
+                            <div class="flex-between mb-4">
+                                <div class="flex">
+                                    <div class="logo">⚡</div>
+                                    <div>
+                                        <h1 class="text-3xl" style="background: linear-gradient(to right, #a78bfa, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">StashHub Pro</h1>
+                                        <p class="text-gray">Admin Dashboard</p>
+                                    </div>
+                                </div>
+                                <div class="flex">
+                                    <button class="btn" style="background: #374151; color: white;" onclick="app.exportData()">💾 Export</button>
+                                    <button class="btn btn-danger" onclick="app.logout()">Logout</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-5">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                                    <div class="text-3xl">${stats.revenue.toFixed(0)}</div>
+                                    <div style="color: rgba(255,255,255,0.8); font-size: 14px;">Revenue</div>
+                                </div>
+                                <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                                    <div class="text-3xl">${stats.unclaimed}</div>
+                                    <div style="color: rgba(255,255,255,0.8); font-size: 14px;">Unclaimed</div>
+                                </div>
+                                <div class="stat-card" style="background: linear-gradient(135deg, #d946ef, #a21caf);">
+                                    <div class="text-3xl">${stats.rush}</div>
+                                    <div style="color: rgba(255,255,255,0.8); font-size: 14px;">Rush Orders</div>
+                                </div>
+                                <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+                                    <div class="text-3xl">${stats.complete}</div>
+                                    <div style="color: rgba(255,255,255,0.8); font-size: 14px;">To Pay</div>
+                                </div>
+                                <div class="stat-card" style="background: linear-gradient(135deg, #6b7280, #4b5563);">
+                                    <div class="text-3xl">${stats.refunded}</div>
+                                    <div style="color: rgba(255,255,255,0.8); font-size: 14px;">Refunded</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex mb-4" style="gap: 8px; flex-wrap: wrap;">
+                            <div class="tab ${this.state.activeTab === 'orders' ? 'tab-active' : ''}" onclick="app.state.activeTab='orders'; app.render();">Orders</div>
+                            <div class="tab ${this.state.activeTab === 'leaderboard' ? 'tab-active' : ''}" onclick="app.state.activeTab='leaderboard'; app.render();">Leaderboard</div>
+                            <div class="tab ${this.state.activeTab === 'games' ? 'tab-active' : ''}" onclick="app.state.activeTab='games'; app.render();">Game Stats</div>
+                            <div class="tab ${this.state.activeTab === 'announcements' ? 'tab-active' : ''}" onclick="app.state.activeTab='announcements'; app.render();">Announcements</div>
+                            <div class="tab ${this.state.activeTab === 'blacklist' ? 'tab-active' : ''}" onclick="app.state.activeTab='blacklist'; app.render();">Blacklist</div>
+                            <div class="tab ${this.state.activeTab === 'schedule' ? 'tab-active' : ''}" onclick="app.state.activeTab='schedule'; app.render();">Schedule</div>
+                            <div class="tab ${this.state.activeTab === 'tutorial' ? 'tab-active' : ''}" onclick="app.state.activeTab='tutorial'; app.render();">Tutorial</div>
+                            <div class="tab ${this.state.activeTab === 'webhook' ? 'tab-active' : ''}" onclick="app.state.activeTab='webhook'; app.render();">Webhook</div>
+                        </div>
+
+                        ${this.state.activeTab === 'orders' ? `
+                            <div class="card">
+                                <div class="flex-between mb-4">
+                                    <h2 class="text-xl">All Orders</h2>
+                                    <div class="currency-selector">
+                                        <span style="font-size: 12px; color: #9ca3af; margin-right: 4px;">Currency:</span>
+                                        <button class="currency-btn ${this.state.currency === 'CAD' ? 'currency-btn-active' : ''}" onclick="app.setCurrency('CAD')">CAD C$</button>
+                                        <button class="currency-btn ${this.state.currency === 'USD' ? 'currency-btn-active' : ''}" onclick="app.setCurrency('USD')">USD $</button>
+                                        <button class="currency-btn ${this.state.currency === 'PHP' ? 'currency-btn-active' : ''}" onclick="app.setCurrency('PHP')">PHP ₱</button>
+                                        <button class="currency-btn ${this.state.currency === 'MYR' ? 'currency-btn-active' : ''}" onclick="app.setCurrency('MYR')">MYR RM</button>
+                                    </div>
+                                </div>
+                                ${this.state.orders.length === 0 ? '<p class="text-gray">No orders</p>' : this.state.orders.slice(0, 50).map(o => {
+                                    const emp = o.claimedBy ? this.state.employees.find(e => e.id === o.claimedBy) : null;
+                                    const finalPrice = o.isRush ? o.price * 1.5 : o.price;
+                                    return `
+                                        <div class="order-card ${this.getOrderClass(o)}">
+                                            <div class="order-header">
+                                                <div class="order-info">
+                                                    <div style="margin-bottom: 8px;">
+                                                        ${o.isRush ? '<span class="badge badge-rush">⚡ RUSH</span>' : ''}
+                                                        ${o.hasIssue ? '<span class="badge badge-issue">⚠️ ISSUE</span>' : ''}
+                                                        ${o.refunded ? '<span class="badge badge-refunded">REFUNDED</span>' : ''}
+                                                        ${this.isBlacklisted(o.buyerName) ? '<span class="badge badge-blacklisted">🚫 BLACKLISTED</span>' : ''}
+                                                        ${emp ? `<span class="badge badge-claimed">${emp.name}</span>` : '<span class="badge badge-unclaimed">UNCLAIMED</span>'}
+                                                    </div>
+                                                    <div class="customer-name">${o.buyerName}</div>
+                                                    <div class="game-info">${o.game} • ${o.item}</div>
+                                                    <div style="font-size: 12px; color: #9ca3af; margin-top: 4px;">🔗 Customer Link:</div>
+                                                    <div class="customer-link-display">${o.customerLink}</div>
+                                                    ${o.customerNotes ? `<div class="notes-section">📝 ${o.customerNotes}</div>` : ''}
+                                                    ${o.refunded ? `<div class="notes-section" style="border-left-color: #ef4444; background: rgba(239, 68, 68, 0.1);">❌ Refund Reason: ${o.refundReason}</div>` : ''}
+                                                </div>
+                                                <div class="order-price-section">
+                                                    <div class="price-display">${this.formatPrice(finalPrice)}</div>
+                                                    <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px;">
+                                                        ${!o.refunded && !o.paid ? `<button class="btn btn-primary btn-small" onclick="app.toggleRush(${o.id})">${o.isRush ? '✕ Rush' : '⚡ Rush'}</button>` : ''}
+                                                        ${!o.hasIssue && !o.refunded && !o.paid ? `<button class="btn btn-danger btn-small" onclick="const issue = prompt('Issue description:'); if(issue) app.markIssue(${o.id}, issue);">⚠️ Issue</button>` : ''}
+                                                        ${o.complete === 'yes' && !o.paid && !o.refunded ? `<button class="btn btn-success btn-small" onclick="app.markPaid(${o.id})">💰 Pay</button>` : ''}
+                                                        ${!o.refunded && !o.paid ? `<button class="btn btn-danger btn-small" onclick="const r = prompt('Refund reason:'); if(r) { app.markRefund(${o.id}, r); if(confirm('Add customer to blacklist?')) app.addToBlacklist('${o.buyerName}', r); }">↩️ Refund</button>` : ''}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${this.state.activeTab === 'leaderboard' ? `
+                            <div class="card">
+                                <h2 class="text-2xl mb-4">🏆 Employee Leaderboard</h2>
+                                ${leaderboard.map(e => `
+                                    <div class="leaderboard-item">
+                                        <div class="flex">
+                                            <span class="medal">${e.medal || e.rank}</span>
+                                            <div>
+                                                <div class="text-xl">${e.name}</div>
+                                                <div style="font-size: 12px; color: #9ca3af;">
+                                                    Orders: ${e.ordersCompleted} | Streak: ${e.streak}🔥 | 
+                                                    Avg Response: ${(e.avgResponseTime / 1000 / 60).toFixed(1)}m
+                                                </div>
+                                                <div class="efficiency-bar" style="margin-top: 4px; width: 200px;">
+                                                    <div class="efficiency-fill" style="width: ${e.efficiency}%"></div>
+                                                </div>
+                                                <div style="font-size: 10px; color: #9ca3af;">Efficiency: ${e.efficiency}%</div>
+                                            </div>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <div class="text-xl" style="color: #10b981;">${e.totalPaid.toFixed(0)}</div>
+                                            <div style="font-size: 12px; color: #ef4444;">Owed: ${e.totalOwed.toFixed(0)}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${this.state.activeTab === 'games' ? `
+                            <div class="card">
+                                <h2 class="text-2xl mb-4">🎮 Game Performance</h2>
+                                <div class="grid grid-2">
+                                    ${gameBreakdown.map(g => `
+                                        <div class="card" style="background: #374151;">
+                                            <h3 class="text-xl mb-2">${g.game}</h3>
+                                            <div class="stat-card mb-2" style="background: #4b5563;">
+                                                <div class="text-3xl">${g.orders}</div>
+                                                <div style="font-size: 12px; color: #9ca3af;">Orders</div>
+                                            </div>
+                                            <div class="stat-card" style="background: #065f46;">
+                                                <div class="text-3xl">${g.revenue.toFixed(0)}</div>
+                                                <div style="font-size: 12px; color: #6ee7b7;">Revenue</div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${this.state.activeTab === 'blacklist' ? `
+                            <div class="card">
+                                <h2 class="text-2xl mb-4">🚫 Customer Blacklist</h2>
+                                <div class="mb-4">
+                                    <input type="text" id="blacklistId" class="input mb-2" placeholder="Customer Name/Email" />
+                                    <textarea id="blacklistReason" class="textarea mb-2" placeholder="Reason for blacklisting"></textarea>
+                                    <button class="btn btn-danger" onclick="const id = document.getElementById('blacklistId').value; const r = document.getElementById('blacklistReason').value; if(id && r) { app.addToBlacklist(id, r); document.getElementById('blacklistId').value=''; document.getElementById('blacklistReason').value=''; }">Add to Blacklist</button>
+                                </div>
+                                <div>
+                                    ${this.state.blacklist.length === 0 ? '<p class="text-gray">No blacklisted customers</p>' : this.state.blacklist.map(b => `
+                                        <div style="background: #1e1b4b; padding: 16px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #4c1d95;">
+                                            <div class="flex-between">
+                                                <div>
+                                                    <strong style="font-size: 18px;">🚫 ${b.customerId}</strong>
+                                                    <p style="font-size: 14px; color: #9ca3af; margin-top: 4px;">Reason: ${b.reason}</p>
+                                                    <p style="font-size: 12px; color: #6b7280;">Added: ${new Date(b.addedAt).toLocaleDateString()}</p>
+                                                </div>
+                                                <button class="btn btn-success btn-small" onclick="if(confirm('Remove from blacklist?')) app.removeFromBlacklist(${b.id});">Remove</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${this.state.activeTab === 'announcements' ? `
+                            <div class="card">
+                                <h2 class="text-2xl mb-4">📢 Post Announcement</h2>
+                                <input type="text" id="annTitle" class="input mb-2" placeholder="Title (e.g., Price Update)" />
+                                <textarea id="annMessage" class="textarea mb-2" placeholder="Message (e.g., Monopoly Go 5-Star = $8.00)"></textarea>
+                                <button class="btn btn-primary" style="width: 100%;" onclick="
+                                    const title = document.getElementById('annTitle').value;
+                                    const message = document.getElementById('annMessage').value;
+                                    if(title && message) {
+                                        app.postAnnouncement(title, message);
+                                        document.getElementById('annTitle').value = '';
+                                        document.getElementById('annMessage').value = '';
+                                    } else {
+                                        alert('Please fill in both fields');
+                                    }
+                                ">Post Announcement</button>
+                            </div>
+                            <div class="card">
+                                <h2 class="text-xl mb-4">Previous Announcements</h2>
+                                ${this.state.announcements.length === 0 ? '<p class="text-gray">No announcements</p>' : this.state.announcements.map(a => `
+                                    <div class="announcement-widget mb-2">
+                                        <div class="flex-between">
+                                            <div>
+                                                <strong>${a.title}</strong>
+                                                <p style="font-size: 14px;">${a.message}</p>
+                                                <p style="font-size: 10px; color: #9ca3af;">${new Date(a.createdAt).toLocaleString()}</p>
+                                            </div>
+                                            <button class="btn btn-danger btn-small" onclick="app.deleteAnnouncement(${a.id})">Delete</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${this.state.activeTab === 'schedule' ? `
+                            <div class="card">
+                                <h2 class="text-2xl mb-4">📅 Shift Schedule</h2>
+                                <p class="text-gray mb-4">Click a shift slot to assign employee (1-8)</p>
+                                <div style="margin-bottom: 16px; padding: 12px; background: #374151; border-radius: 8px;">
+                                    <strong>Shift Times:</strong><br/>
+                                    🌅 Morning: 7AM - 3PM<br/>
+                                    ☀️ Afternoon: 3PM - 11PM<br/>
+                                    🌙 Night: 11PM - 7AM
+                                </div>
+                                <div class="calendar">
+                                    ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => `<div style="text-align: center; font-weight: bold; padding: 8px; background: #374151; border-radius: 8px;">${day}</div>`).join('')}
+                                    ${Array.from({length: 28}, (_, i) => {
+                                        const date = new Date();
+                                        date.setDate(date.getDate() - date.getDay() + i + 1);
+                                        const dateStr = date.toISOString().split('T')[0];
+                                        const shiftsForDay = this.getShiftsForDate(dateStr);
+                                        const hasShifts = shiftsForDay.some(s => s.employees.length > 0);
+                                        return `
+                                            <div class="calendar-day ${hasShifts ? 'shift-assigned' : ''}">
+                                                <div style="font-size: 16px; font-weight: bold;">${date.getDate()}</div>
+                                                <div style="font-size: 9px; color: #9ca3af;">${date.toLocaleDateString('en-US', {month: 'short'})}</div>
+                                                ${shiftsForDay.map(s => `
+                                                    <div style="margin-top: 4px; padding: 4px; background: ${s.employees.length > 0 ? '#065f46' : '#374151'}; border-radius: 4px; cursor: pointer; border: 1px solid ${s.employees.length > 0 ? '#10b981' : '#4b5563'};" onclick="
+                                                        const empNum = prompt('Assign to ${s.shift} shift (1-8):');
+                                                        if(empNum && empNum >= 1 && empNum <= 8) {
+                                                            app.assignShift('${dateStr}', parseInt(empNum), '${s.shift}');
+                                                        }
+                                                    ">
+                                                        <div style="font-size: 8px; font-weight: bold;">${s.shift === '7-3' ? '🌅' : s.shift === '3-11' ? '☀️' : '🌙'} ${s.shift}</div>
+                                                        ${s.employees.map(id => {
+                                                            const emp = this.state.employees.find(e => e.id === id);
+                                                            return `<div style="font-size: 8px; background: #8b5cf6; padding: 1px 3px; border-radius: 3px; margin-top: 1px;">${emp ? emp.name : 'U'+id}</div>`;
+                                                        }).join('')}
+                                                    </div>
+                                                `).join('')}
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${this.state.activeTab === 'tutorial' ? `
+                            <div class="card">
+                                <h2 class="text-3xl mb-4">📚 StashHub Pro Tutorial</h2>
+                                <div class="tutorial-section">
+                                    <h3 class="text-xl mb-2">For Employees:</h3>
+                                    <ol style="list-style: decimal; margin-left: 20px; line-height: 1.8;">
+                                        <li><strong>Login:</strong> Use your assigned password (User1-User8)</li>
+                                        <li><strong>Check Available Orders:</strong> New orders appear in "Available Orders" section</li>
+                                        <li><strong>Claim Fast:</strong> Click "CLAIM ORDER" - first person gets it!</li>
+                                        <li><strong>Rush Orders:</strong> Red orders with ⚡ pay 1.5x - prioritize these!</li>
+                                        <li><strong>Fulfill:</strong> Click customer link, send sticker, mark complete</li>
+                                        <li><strong>Get Paid:</strong> Wait for admin to mark as paid</li>
+                                        <li><strong>Streak Bonus:</strong> Login daily to maintain your streak 🔥</li>
+                                        <li><strong>Chat:</strong> Use Team Chat for group messages, Private Chat for 1-on-1 with admin</li>
+                                    </ol>
+                                </div>
+                                <div class="tutorial-section">
+                                    <h3 class="text-xl mb-2">For Admin:</h3>
+                                    <ol style="list-style: decimal; margin-left: 20px; line-height: 1.8;">
+                                        <li><strong>Orders Tab:</strong> View all orders, mark rush, pay employees, process refunds</li>
+                                        <li><strong>Leaderboard:</strong> Track top performers, response times, efficiency scores</li>
+                                        <li><strong>Game Stats:</strong> See revenue breakdown by game</li>
+                                        <li><strong>Announcements:</strong> Post updates about prices or policies</li>
+                                        <li><strong>Schedule:</strong> Assign shifts for 24/7 coverage</li>
+                                        <li><strong>Chat:</strong> Team tab for group, Private tab to message specific employees</li>
+                                        <li><strong>Export:</strong> Backup your data weekly</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${this.state.activeTab === 'webhook' ? `
+                            <div class="card">
+                                <h2 class="text-2xl mb-4">🔗 Webhook Setup</h2>
+                                <div class="card mb-4" style="background: #374151;">
+                                    <p class="text-gray mb-2">Webhook URL:</p>
+                                    <div class="flex">
+                                        <input type="text" class="input" value="https://stashhub.pro/webhook/demo" readonly style="flex: 1;" />
+                                        <button class="btn btn-primary" onclick="navigator.clipboard.writeText('https://stashhub.pro/webhook/demo'); alert('✅ Copied!')">Copy</button>
+                                    </div>
+                                </div>
+                                <div class="tutorial-section">
+                                    <h3 class="text-xl mb-2">Setup Instructions:</h3>
+                                    <ol style="list-style: decimal; margin-left: 20px; line-height: 1.8;">
+                                        <li>Sign up at pabbly.com/connect</li>
+                                        <li>Create workflow: Etsy New Order → Webhook POST</li>
+                                        <li>Paste webhook URL</li>
+                                        <li>Map fields: buyer_name, game, item, price, customer_link, customer_notes</li>
+                                        <li>Test with button below</li>
+                                    </ol>
+                                </div>
+                                <button class="btn btn-success" style="width: 100%;" onclick="app.simulateOrder()">🔥 Test Webhook</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        const app = new StashHub();
+    </script>
+</body>
+</html>
